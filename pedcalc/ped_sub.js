@@ -20,6 +20,7 @@ function subtract(num1, num2) {
 	// ensure that the minuend is the larger number
 	var val1 = Number(num1);
 	var val2 = Number(num2);
+	var reversed = false;
 	if (val2 > val1) {
 		var temp = num_1;
 		num_1 = num_2;
@@ -27,6 +28,7 @@ function subtract(num1, num2) {
 		temp = val1;
 		val1 = val2;
 		val2 = temp;
+		reversed = true;
 	}
 
 	// pad both numbers to the same number of characters
@@ -77,7 +79,7 @@ function subtract(num1, num2) {
 	}
 
 	// validate our results with (binary) subtraction
-	var ok = "\n";
+	var ok = reversed ? "    (negative)\n" : "\n";
 	var sb = val1 - val2;
 	if (Number(result) != sb) {
 		// error may be due to binary floating point
