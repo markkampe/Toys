@@ -23,84 +23,86 @@ function divide(num1, num2) {
 	// figure out where the obleus, dividend, and quotient will start
 	const obleus = " ) ";
 	const indent = num2.length + obleus.length;
-	const right_column = num1.length + 4;		// past final bring-down
+	const comments_sep = 4;		// min distance from #s to comments
+	const comments_col = num1.length + comments_sep;
 
-	// figure out how wide the quotient might be
+	// figure out how much room we should leave for the quotient
 	const dp_numerator = decimal_places(num1);
 	const dp_denominator = decimal_places(num2);
-	const extra_digits = (dp_numerator > dp_denominator) ? 1 :
-				   1 + dp_numerator - dp_denominator;
+	const extra_digits = 1 + dp_numerator - dp_denominator;
 
 	// rescale the dividend for a integer divisor
-	if (dp_denominator > 0) {
-		dividend = times_ten(num1, dp_denominator);
-		divisor = times_ten(num2, dp_denominator);
-	} else {
+	if (dp_denominator == 0) {	// divisor is already an integer
 		dividend = num1;
 		divisor = num2;
+	} else {	// this does not affect the quotient
+		dividend = times_ten(num1, dp_denominator);
+		divisor = times_ten(num2, dp_denominator);
 	}
-	console.log("using " + dividend + " / " + divisor + "\n");	// DEBUG
 	
-	// do the division
-	var quotient_str = "";		// quotient (string) so far
-	var bringdown = 0;			// current (number) remainder + bring-down
-	var bringdown_str = "";		// current (string) remainder + bring-down
-	var computations = "";		// text for accumulated computations
-	var cur_width = 0;			// extra space for comments
-
+	// do the long division, one dividend digit at a time
+	var quotient = "";		// quotient (string) so far
+	var bringdown = "";		// current (string) remainder + bring-down
+	var computations = "";	// text for accumulated computations
 	for( let i = 0; i < dividend.length; i++ ) {
 		var digit = dividend[i];
 		if (digit == '.') {		// ignore decimal points in dividend
-			quotient_str += '.';
+			quotient += '.';
 			continue;
 		}
-		cur_width = indent + i + 1;	// indent/width for this digit
+		let cur_width = indent + i + 1;	// indent/width for this digit
 
 		// 1. bring the next digit down into our bringdown string
-		if (i > 0 && bringdown == 0)
-			bringdown = Number(digit);
-		else
-			bringdown = (bringdown * 10) + Number(digit);
-		bringdown_str = bringdown_str + digit;
-		computations += bringdown_str.padStart(cur_width) + "\n";
+		bringdown = bringdown + digit;
+		computations += bringdown.padStart(cur_width) + "\n";
 
 		// 2. how many times does divisor go into this
-		var current_quotient_digit = Math.trunc(bringdown / Number(divisor));
-		quotient_str += String(current_quotient_digit);
+		let next_digit = Math.trunc(Number(bringdown) / Number(divisor));
+		quotient += String(next_digit);
 
 		// 3. calculate the product
-		var product = Number(divisor) * Number(current_quotient_digit);
-		var padding = ' '.repeat(right_column - i);
+		let product = Number(divisor) * Number(next_digit);
+		let padding = ' '.repeat(comments_col - i);
 		computations += ("-" + String(product)).padStart(cur_width);
-		computations += padding + "... (" + current_quotient_digit + 
+		computations += padding + "... (" + next_digit + 
 						" x " + divisor + ")\n";
+		var dashes = "-".repeat(bringdown.length + 1);
+		computations += dashes.padStart(cur_width) + "\n";
 		
 		// 4. calculate the new remainder
-		var dashes = "-".repeat(bringdown_str.length + 1);
-		computations += dashes.padStart(cur_width) + "\n";
-		var remainder = bringdown - product;
-		bringdown = remainder;
-		bringdown_str = String(remainder);
+		var remainder = Number(bringdown) - product;
+		bringdown = String(remainder);
 	}
-	computations += bringdown_str.padStart(indent + dividend.length);
-	computations += " ".repeat(4) + " ... remainder\n";
+	computations += bringdown.padStart(indent + dividend.length);
+	computations += " ".repeat(comments_sep) + " ... remainder\n";
 
-	// check the correctness of our result
+	// check the correctness of our result (rounded to appt precision)
 	var ok = "\n";
 	var sb = Number(num1)/Number(num2);
-	dp = decimal_places(quotient_str);
+	dp = decimal_places(quotient);
 	if (dp > 0)
 		sb = sb.toFixed(dp);
-	if (sb != Number(quotient_str))
+	if (sb != Number(quotient))
 		ok = "   (should be " + String(sb) + ")\n";
 
-	// generate the output
+	/*
+	 * generate the output
+	 *			  quotient
+	 *          ___________
+	 *   divsor ) dividend
+	 */
 	output = "";
-	output += ' '.repeat(indent) + no_leading_zeroes(quotient_str) + ok;
-	output += ' '.repeat(num2.length+ 1) +
+	output += ' '.repeat(indent) + no_leading_zeroes(quotient) + ok;
+	output += ' '.repeat(num2.length + 1) +
 			  '_'.repeat(obleus.length + num1.length + extra_digits) +
 			  "\n";
 	output += num2 + obleus + num1 + "\n";
+	/*
+	 *		  bringdown
+	 *		- digit * divisor
+	 *		-----------------
+	 *		  difference
+	 */
 	output += computations;
 	return output;
 }
