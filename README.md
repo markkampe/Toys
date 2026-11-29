@@ -41,6 +41,10 @@ python:
  - quizsort.py ... utility to process Moodle (UCLA CS) quiz files, and
    organize them into categories or generate summaries.
 
+pedcalc:
+ - a pediagogical calulator (showing all of the carries, borrows, partial 
+   products, and bring-downs/subtractions) to assist me in arithmetic tutoring.
+
 investigations/prototypes:
  - c/interpose.c ... toy to test our ability to interpose our own routines
    in front of libC standards (like open, read, write).
