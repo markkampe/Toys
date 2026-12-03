@@ -50,6 +50,9 @@ function add(num1, num2) {
 	var val1 = Number(num1);
 	var val2 = Number(num2);
 	var correct = val1 + val2;
+	var dp = decimal_places(num1);
+	if (dp > 0)
+		correct = correct.toFixed(dp);
 	var ok = (sum == correct) ? "\n" : " (should be " + String(correct) + ")\n";
 
 	// create the output
